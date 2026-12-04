@@ -1,0 +1,20 @@
+{
+  "name": "qauipsiz-jol",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Qauipsiz Jol — safe home–school routes, risk heatmap, SOS and AI companion for children (hackathon prototype, Kyzylorda).",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node tests/core.test.js && node tests/i18n.test.js && node tests/api.test.js && node tests/tiles.test.js",
+    "demo-data": "node scripts/make-demo-data.js",
+    "validate-data": "node scripts/validate-data.js",
+    "dev": "npx --yes vercel dev",
+    "serve": "npx --yes serve -l 8080 ."
+  },
+  "devDependencies": {
+    "geojson-vt": "^3.2.1",
+    "h3-js": "^4.1.0",
+    "vt-pbf": "^3.1.3"
+  }
+}

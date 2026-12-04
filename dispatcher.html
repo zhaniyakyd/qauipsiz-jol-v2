@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qauipsiz Jol — Диспетчер панелі</title>
+<meta name="theme-color" content="#059669">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23059669' d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/dispatcher.css">
+</head>
+<body class="disp">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#fff" opacity=".95"/><path d="m8.5 12 2.4 2.4 4.6-4.8" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div style="min-width:0"><div class="brand-name"><span data-i18n="d_title"></span> <span class="badge-proto" data-i18n="demo_badge"></span></div><div class="brand-tag" data-i18n="d_sub"></div></div>
+  </div>
+  <div class="top-chips">
+    <span class="chip" id="chipRt"><span class="dot"></span><span id="chipRtT">…</span></span>
+    <span class="chip"><span class="dot" style="background:#ef4444"></span><span id="counts">0</span></span>
+  </div>
+  <div class="top-right">
+    <span class="code" id="roomLbl">—</span>
+    <select class="lang" id="langSel" aria-label="Language"><option value="kk">ҚАЗ</option><option value="ru">РУС</option><option value="en">ENG</option></select>
+  </div>
+</header>
+<main class="app">
+  <aside class="panel">
+    <div class="filters">
+      <button class="btn sm on" data-f="all" data-i18n="d_all"></button>
+      <button class="btn sm" data-f="em" data-i18n="d_em"></button>
+      <button class="btn sm" data-f="parent" data-i18n="d_parent"></button>
+    </div>
+    <div class="events" id="list"><div class="empty" id="empty" data-i18n="d_empty"></div></div>
+  </aside>
+  <section class="mapwrap">
+    <div id="map"></div>
+    <div class="detail" id="detail"><button class="x" id="detX">×</button><h4 data-i18n="d_detail"></h4><div id="detBody"></div></div>
+  </section>
+</main>
+<footer class="disclaimer" data-i18n="disclaimer"></footer>
+
+<div class="ov show" id="startOv"><div class="modal">
+  <h2>🚓 <span data-i18n="d_title"></span></h2>
+  <p data-i18n="d_room_prompt"></p>
+  <input class="field" id="roomIn" autocomplete="off" style="text-align:center;font-family:ui-monospace,monospace;letter-spacing:2px">
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="btnStart" data-i18n="d_start"></button></div>
+  <p class="demo" data-i18n="d_sub"></p>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/language.js"></script>
+<script src="js/geo-core.js"></script>
+<script src="js/map.js"></script>
+<script src="js/realtime.js"></script>
+<script src="js/dispatcher.js"></script>
+</body>
+</html>

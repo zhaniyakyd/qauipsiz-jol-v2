@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qauipsiz Jol — Қауіпсіз жол</title>
+<meta name="description" content="Qauipsiz Jol — балаларға арналған қауіпсіз маршрут, қауіп картасы, SOS және AI серік (прототип).">
+<meta name="theme-color" content="#059669">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23059669' d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#fff" opacity=".95"/><path d="m8.5 12 2.4 2.4 4.6-4.8" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div style="min-width:0"><div class="brand-name">Qauipsiz Jol <span class="badge-proto" data-i18n="demo_badge">ПРОТОТИП</span></div><div class="brand-tag" data-i18n="tagline"></div></div>
+  </div>
+  <div class="top-chips">
+    <span class="chip" id="chipData"><span class="dot"></span><span id="chipDataT" data-i18n="src_loading"></span></span>
+    <span class="chip" id="chipMap"><span class="dot"></span><span id="chipMapT">…</span></span>
+    <span class="chip" id="chipRt"><span class="dot"></span><span id="chipRtT">…</span></span>
+  </div>
+  <div class="top-right">
+    <div class="seg" role="group"><button id="btnDay" class="act" data-i18n="day"></button><button id="btnEve" data-i18n="evening"></button></div>
+    <select class="lang" id="langSel" aria-label="Language"><option value="kk">ҚАЗ</option><option value="ru">РУС</option><option value="en">ENG</option></select>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel">
+    <nav class="tabs">
+      <button data-t="route" class="act">🧭 <span data-i18n="tab_route"></span></button>
+      <button data-t="ai">🤖 <span data-i18n="tab_ai"></span></button>
+      <button data-t="watch">⌚ <span data-i18n="tab_watch"></span></button>
+      <button data-t="set">⚙️ <span data-i18n="tab_settings"></span></button>
+    </nav>
+
+    <!-- 1. Маршрут -->
+    <section class="pane act" id="p-route">
+      <div class="h" data-i18n="route_title"></div>
+      <div class="step">
+        <div class="step-t"><span data-i18n="step_home"></span></div>
+        <div class="row"><button class="btn sm" id="btnSetHome" data-i18n="btn_set_home"></button><button class="btn sm" id="btnGps" data-i18n="btn_my_location"></button></div>
+        <div class="status-line" id="homeStatus" data-i18n="home_none"></div>
+      </div>
+      <div class="step">
+        <div class="step-t"><span data-i18n="step_dest"></span></div>
+        <select class="field" id="schoolSel"><option value="" data-i18n="select_school"></option></select>
+      </div>
+      <div class="step">
+        <div class="step-t"><span data-i18n="step_mode"></span></div>
+        <div class="seg" style="width:100%"><button id="btnDay2" class="act" style="flex:1" data-i18n="day"></button><button id="btnEve2" style="flex:1" data-i18n="evening"></button></div>
+      </div>
+      <button class="btn pri block" id="btnBuild" data-i18n="btn_build" disabled></button>
+      <div id="routeMsg" class="msgbox hidden"></div>
+      <div id="routeRes" class="hidden">
+        <div class="cards2">
+          <div class="rcard"><div class="t"><span class="swatch sw-gray"></span><span data-i18n="res_short"></span></div><div class="big" id="rsDist">–</div>
+            <div class="kv"><span data-i18n="time"></span><b id="rsTime">–</b></div><div class="kv"><span data-i18n="risk_index"></span><span class="riskpill" id="rsRisk">–</span></div><div class="kv"><span data-i18n="high_segments"></span><b id="rsHigh">–</b></div><div class="src" id="rsSrc"></div></div>
+          <div class="rcard safe"><div class="t"><span class="swatch sw-green"></span><span data-i18n="res_safe"></span></div><div class="big" id="rfDist">–</div>
+            <div class="kv"><span data-i18n="time"></span><b id="rfTime">–</b></div><div class="kv"><span data-i18n="risk_index"></span><span class="riskpill" id="rfRisk">–</span></div><div class="kv"><span data-i18n="high_segments"></span><b id="rfHigh">–</b></div><div class="src" id="rfSrc"></div></div>
+        </div>
+        <div class="summary"><div class="sbox"><b id="sExtra">–</b><span data-i18n="extra"></span></div><div class="sbox"><b id="sDiff">–</b><span data-i18n="risk_diff"></span></div></div>
+        <div class="explain"><span class="ai">🤖 AI</span><span id="explainT"></span></div>
+        <ul class="warns" id="warns"></ul>
+        <div class="sub" data-i18n="demo_title"></div>
+        <div class="hint" data-i18n="demo_hint"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm dark" id="walkShort" data-i18n="walk_short"></button><button class="btn sm pri" id="walkSafe" data-i18n="walk_safe"></button><button class="btn sm" id="walkStop" data-i18n="stop"></button></div>
+      </div>
+      <div class="card"><div class="kv"><span data-i18n="zone_now"></span><span class="riskpill lv-none" id="zoneNow">—</span></div><div class="hint" style="margin-top:6px" data-i18n="cell_hint"></div></div>
+    </section>
+
+    <!-- 2. AI серік -->
+    <section class="pane" id="p-ai">
+      <div class="callbar"><div class="av">🤖</div><div class="t"><b data-i18n="ai_title"></b><span id="aiStatus" data-i18n="ai_off"></span></div><button class="btn sm pri" id="btnAi" data-i18n="ai_start"></button></div>
+      <span class="aibadge" data-i18n="ai_badge"></span>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="row" style="flex-wrap:nowrap"><input class="field" id="aiTxt" data-i18n-ph="ai_placeholder"><button class="btn pri" id="aiSend">➤</button></div>
+      <div class="modeline" id="aiMode"></div>
+      <p class="hint" data-i18n="ai_hint"></p>
+      <p class="hint" data-i18n="ai_screen_note"></p>
+    </section>
+
+    <!-- 3. Сағат -->
+    <section class="pane" id="p-watch">
+      <div class="h" data-i18n="watch_title"></div>
+      <div class="hint" data-i18n="watch_hint"></div>
+      <div class="watch"><div class="dial" id="dial"><b id="hrVal">72</b><span data-i18n="bpm"></span></div>
+        <div style="flex:1"><label class="lbl"><span data-i18n="pulse"></span> (55–170)</label><input type="range" id="hr" min="55" max="170" value="72">
+          <div class="kv"><span data-i18n="threshold"></span><b id="thrVal">115</b></div></div></div>
+      <label class="chk"><input type="checkbox" id="moving"><span data-i18n="moving"></span></label>
+      <div class="kv"><span data-i18n="state"></span><span class="pill pill-green" id="wState">—</span></div>
+      <p class="hint" data-i18n="watch_disclaimer"></p>
+    </section>
+
+    <!-- 4. Баптау -->
+    <section class="pane" id="p-set">
+      <div class="h" data-i18n="tab_settings"></div>
+      <label class="lbl" data-i18n="set_name"></label><input class="field" id="setName" maxlength="30">
+      <label class="lbl" data-i18n="set_codeword"></label><input class="field" id="setCode" maxlength="30" autocomplete="off">
+      <label class="lbl" data-i18n="set_speech"></label>
+      <select class="field" id="setSpeech"><option value="kk-KZ">Қазақша (kk-KZ)</option><option value="ru-RU">Русский (ru-RU)</option><option value="en-US">English (en-US)</option></select>
+      <label class="lbl" data-i18n="set_threshold"></label><input class="field" id="setThr" type="number" min="90" max="160">
+      <div class="row" style="margin-top:12px"><button class="btn pri" id="btnSave" data-i18n="btn_save"></button></div>
+      <div class="card"><h5 data-i18n="room_title"></h5>
+        <div class="kv"><span data-i18n="room_code"></span><span class="code" id="roomCode">—</span></div>
+        <div class="row" style="margin-top:8px"><a class="btn sm pri" id="dispLink" target="_blank" rel="noopener" data-i18n="open_dispatcher"></a><button class="btn sm" id="btnNewRoom" data-i18n="btn_new_room"></button></div>
+        <p class="hint" data-i18n="room_hint"></p>
+        <div class="kv"><span data-i18n="rt_title"></span><span id="rtInfo" class="hint" style="text-align:right"></span></div>
+      </div>
+      <div class="card"><h5 data-i18n="data_title"></h5><div class="hint" id="dataSrcInfo"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="btnExport" data-i18n="btn_export"></button></div>
+        <p class="hint" data-i18n="export_hint"></p>
+        <div class="hint" data-i18n="data_log"></div><div class="log" id="dataLog"></div></div>
+      <div class="card"><h5 data-i18n="model_title"></h5><p class="hint" data-i18n="model_text"></p><table class="w" id="weightsTbl"></table></div>
+      <div class="card"><h5 data-i18n="privacy_title"></h5><p class="hint" data-i18n="privacy_text"></p></div>
+      <div class="card"><h5 data-i18n="about_title"></h5><p class="hint" data-i18n="about_text"></p></div>
+    </section>
+  </aside>
+
+  <section class="mapwrap">
+    <div id="map"></div>
+    <div class="legend">
+      <div class="lt" data-i18n="legend"></div>
+      <div class="scale"><span class="lv-green">0–34</span><span class="lv-yellow">35–64</span><span class="lv-red">65–100</span></div>
+      <label><input type="checkbox" id="lyHeat" checked><span data-i18n="layer_heat"></span></label>
+      <label><input type="checkbox" id="lySchools" checked><span data-i18n="layer_schools"></span></label>
+      <label><input type="checkbox" id="lySafe"><span data-i18n="layer_safe"></span></label>
+      <label><input type="checkbox" id="lyInc"><span data-i18n="layer_inc"></span></label>
+    </div>
+    <div class="zone-banner" id="zoneBanner"><span data-i18n="zone_warning"></span><button id="zoneAck" data-i18n="zone_ack"></button></div>
+    <div class="cellcard" id="cellCard"><button class="x" id="cellX" aria-label="close">×</button><h4 data-i18n="cell_title"></h4><div id="cellBody"></div></div>
+    <button class="sos" id="sos" aria-label="SOS"><span class="in">SOS<small data-i18n="sos_hold"></small></span></button>
+    <div class="loading" id="loading"><div class="spin"></div><div class="lt" id="loadT" data-i18n="src_loading"></div><div class="ls" id="loadS"></div><button class="btn hidden" id="btnRetry" data-i18n="retry"></button></div>
+  </section>
+</main>
+<footer class="disclaimer" data-i18n="disclaimer"></footer>
+
+<div class="ov" id="sosOv"><div class="modal">
+  <h2 data-i18n="sos_sent_title"></h2><p data-i18n="sos_sent_text"></p>
+  <p id="sosAck" style="font-weight:700;color:var(--em-700)"></p>
+  <button class="btn pri" id="sosCancel" data-i18n="sos_cancel"></button>
+  <p class="demo" data-i18n="sos_demo_note"></p>
+</div></div>
+<div class="ov" id="askOv"><div class="modal">
+  <h2 data-i18n="ask_title"></h2><p id="askText"></p>
+  <div class="row"><button class="btn pri" data-a="ok" data-i18n="ans_ok"></button><button class="btn" data-a="dog" data-i18n="ans_dog"></button><button class="btn danger" data-a="threat" data-i18n="ans_threat"></button></div>
+  <p class="demo" id="askCount"></p>
+  <button class="btn sm" id="askCancel" data-i18n="cancel_alert"></button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/h3-js@4.1.0/dist/h3-js.umd.js"></script>
+<script src="js/language.js"></script>
+<script src="js/geo-core.js"></script>
+<script src="js/risk-model.js"></script>
+<script src="js/heatmap.js"></script>
+<script src="js/routing.js"></script>
+<script src="js/vector-tiles.js"></script>
+<script src="js/data-loader.js"></script>
+<script src="js/map.js"></script>
+<script src="js/realtime.js"></script>
+<script src="js/companion.js"></script>
+<script src="js/watch.js"></script>
+<script src="js/sos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
